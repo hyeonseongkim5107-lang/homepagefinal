@@ -1,0 +1,57 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const posts = (await getCollection('blog')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+function formatDate(date: Date) {
+  return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+}
+---
+<BaseLayout title="Home" description="Personal blog — writing about software, design, and ideas.">
+  <style>
+    .intro { margin-bottom: 3rem; }
+    .intro h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1.2; margin-bottom: 0.75rem; }
+    .intro p { color: #6b7280; font-size: 1rem; }
+
+    .posts-heading {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #6b7280;
+      margin-bottom: 1.5rem;
+    }
+
+    .post-list { list-style: none; }
+    .post-list li + li { margin-top: 2.5rem; }
+
+    .post-item a { text-decoration: none; display: block; }
+    .post-item a:hover .post-title { text-decoration: underline; text-underline-offset: 3px; }
+
+    .post-meta { font-size: 0.8rem; color: #6b7280; margin-bottom: 0.35rem; }
+    .post-title { font-size: 1.2rem; font-weight: 700; color: #1a1a1a; letter-spacing: -0.02em; line-height: 1.3; margin-bottom: 0.35rem; }
+    .post-desc { font-size: 0.9rem; color: #4b5563; line-height: 1.6; }
+  </style>
+
+  <section class="intro">
+    <h1>Hello, I'm [Your Name].</h1>
+    <p>I write about software, design, and whatever else catches my attention.</p>
+  </section>
+
+  <p class="posts-heading">Recent posts</p>
+
+  <ul class="post-list">
+    {posts.map(post => (
+      <li class="post-item">
+        <a href={`/blog/${post.slug}`}>
+          <p class="post-meta">{formatDate(post.data.pubDate)}</p>
+          <p class="post-title">{post.data.title}</p>
+          <p class="post-desc">{post.data.description}</p>
+        </a>
+      </li>
+    ))}
+  </ul>
+</BaseLayout>
